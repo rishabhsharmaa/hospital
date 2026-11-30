@@ -1,6 +1,2 @@
-{"level":"info","message":"::ffff:127.0.0.1 - - [30/Nov/2026:15:15:32 +0000] \"GET /api/health HTTP/1.1\" 200 45 \"-\" \"-\"","timestamp":"2026-11-30T15:15:32.162Z"}
-{"level":"info","message":"::ffff:127.0.0.1 - - [30/Nov/2026:15:15:32 +0000] \"GET /api/patients HTTP/1.1\" 401 69 \"-\" \"-\"","timestamp":"2026-11-30T15:15:32.186Z"}
-{"level":"info","message":"::ffff:127.0.0.1 - - [30/Nov/2026:15:15:32 +0000] \"POST /api/auth/signup HTTP/1.1\" 400 360 \"-\" \"-\"","timestamp":"2026-11-30T15:15:32.232Z"}
-{"level":"info","message":"::ffff:127.0.0.1 - - [30/Nov/2026:15:15:32 +0000] \"POST /api/appointments HTTP/1.1\" 401 73 \"-\" \"-\"","timestamp":"2026-11-30T15:15:32.240Z"}
-{"level":"info","message":"::ffff:127.0.0.1 - - [30/Nov/2026:15:15:32 +0000] \"GET /api/nope HTTP/1.1\" 404 61 \"-\" \"-\"","timestamp":"2026-11-30T15:15:32.247Z"}
-{"level":"info","message":"::ffff:127.0.0.1 - - [30/Nov/2026:15:15:32 +0000] \"POST /api/uploads HTTP/1.1\" 401 73 \"-\" \"-\"","timestamp":"2026-11-30T15:15:32.259Z"}
+{"level":"info","message":"mongodb connected (in-memory dev database)","timestamp":"2026-11-30T15:45:52.649Z"}
+{"level":"info","message":"API listening on :4000","timestamp":"2026-11-30T15:45:52.939Z"}

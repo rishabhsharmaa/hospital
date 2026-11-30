@@ -1,8 +1,8 @@
 node_modules/
 dist/
 .env
-uploads/*
-!uploads/.gitkeep
-logs/*
-!logs/.gitkeep
+**/uploads/*
+!**/uploads/.gitkeep
+**/logs/*
+!**/logs/.gitkeep
 coverage/
