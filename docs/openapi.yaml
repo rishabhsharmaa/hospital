@@ -1,0 +1,209 @@
+openapi: 3.0.3
+info:
+  title: Jaipur Clinic Platform API
+  version: 1.0.0
+  description: Appointments, e-prescriptions, uploads and admin metrics.
+servers:
+  - url: http://localhost:4000
+  - url: https://clinic-backend.onrender.com
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            details: { type: array, items: { type: object } }
+    Patient:
+      type: object
+      properties:
+        _id: { type: string }
+        patientId: { type: string }
+        name: { type: string }
+        dob: { type: string, format: date }
+        gender: { type: string, enum: [male, female, other] }
+        phone: { type: string }
+        hospital: { type: string }
+        externalIds: { type: array, items: { type: string } }
+    Appointment:
+      type: object
+      properties:
+        _id: { type: string }
+        patient: { type: string }
+        doctor: { type: string }
+        hospital: { type: string }
+        date: { type: string, format: date-time }
+        status: { type: string, enum: [scheduled, completed, cancelled] }
+        reason: { type: string }
+    Prescription:
+      type: object
+      properties:
+        _id: { type: string }
+        patient: { type: string }
+        doctor: { type: string }
+        items:
+          type: array
+          items:
+            type: object
+            required: [drug]
+            properties:
+              drug: { type: string }
+              dose: { type: string }
+              days: { type: integer }
+        notes: { type: string }
+        attachmentPath: { type: string }
+security:
+  - bearer: []
+paths:
+  /api/health:
+    get:
+      security: []
+      summary: Liveness probe
+      responses:
+        '200': { description: OK }
+  /api/auth/signup:
+    post:
+      security: []
+      summary: Register a user account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password]
+              properties:
+                name: { type: string }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+      responses:
+        '201': { description: Created }
+        '400': { description: Validation error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { description: Email taken, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /api/auth/login:
+    post:
+      security: []
+      summary: Login, returns access + refresh tokens
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        '200': { description: OK }
+        '401': { description: Bad credentials, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /api/auth/refresh:
+    post:
+      security: []
+      summary: Rotate a refresh token
+      responses:
+        '200': { description: OK }
+        '401': { description: Invalid/expired, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /api/patients:
+    get:
+      summary: Search/filter patients
+      parameters:
+        - { name: search, in: query, schema: { type: string } }
+        - { name: hospital, in: query, schema: { type: string } }
+        - { name: gender, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: limit, in: query, schema: { type: integer } }
+      responses:
+        '200': { description: '{ items, total, page, limit }' }
+    post:
+      summary: Create patient
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Patient' }
+      responses:
+        '201': { description: Created }
+  /api/patients/{id}/merge:
+    post:
+      summary: Merge a duplicate registration (admin)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [secondaryId]
+              properties:
+                secondaryId: { type: string }
+      responses:
+        '200': { description: Merged }
+  /api/appointments:
+    get:
+      summary: Filter appointments (status, doctor, patient, hospital, from, to)
+      responses:
+        '200': { description: '{ items, total }' }
+    post:
+      summary: Book appointment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Appointment' }
+      responses:
+        '201': { description: Created }
+        '422': { description: Unknown patient/doctor, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /api/prescriptions:
+    get:
+      summary: List e-prescriptions
+      responses:
+        '200': { description: '{ items, total }' }
+    post:
+      summary: Create e-prescription
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Prescription' }
+      responses:
+        '201': { description: Created }
+  /api/uploads:
+    post:
+      summary: Upload image/PDF attachment
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file: { type: string, format: binary }
+      responses:
+        '201': { description: '{ url, path }' }
+  /api/admin/metrics:
+    get:
+      summary: ALOS, bed occupancy, 30-day readmission, per-hospital
+      responses:
+        '200': { description: OK }
+        '403': { description: Admin only, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /api/admin/duplicates:
+    get:
+      summary: Duplicate-registration candidates
+      responses:
+        '200': { description: '{ groups }' }
+  /api/admin/reports:
+    post:
+      summary: Enqueue background census report
+      responses:
+        '202': { description: '{ jobId, status }' }
