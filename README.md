@@ -70,4 +70,3 @@ memory, so a second instance would double-send and lose jobs on restart. The fix
 BullMQ + Redis for the queue, a managed SMTP/messaging provider, read replicas for the
 dashboard aggregations, and horizontal stateless API instances behind the existing health
 check. See [`ARCHITECTURE.md`](ARCHITECTURE.md).
-# hospital
